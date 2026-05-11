@@ -179,7 +179,7 @@ nav{height:52px;display:flex;align-items:center;padding:0 16px;gap:12px;
 /* ── PROJECT PANEL ── */
 .proj-panel{position:absolute;top:0;right:0;bottom:0;width:360px;background:var(--bg2);
             border-left:1px solid var(--border2);z-index:60;overflow-y:auto;
-            transition:transform .3s cubic-bezier(.4,0,.2,1);transform:translateX(-100%)}
+            transition:transform .3s cubic-bezier(.4,0,.2,1);transform:translateX(100%)}
 .proj-panel.open{transform:translateX(0)}
 .proj-panel::-webkit-scrollbar{width:3px}
 .proj-panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
@@ -437,7 +437,8 @@ function setMode(m) {
   appMode = m;
   document.getElementById('mb-map').classList.toggle('active', m === 'map');
   document.getElementById('mb-proj').classList.toggle('active', m === 'project');
-  document.getElementById('proj-panel').classList.toggle('open', m === 'project');
+  const pp = document.getElementById('proj-panel');
+  if (m === 'project') { pp.classList.add('open'); } else { pp.classList.remove('open'); }
 }
 
 function closeProj() { setMode('map'); }
