@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SupplySight — מודיעין היצע נדל"ן</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14;--bg2:#13161e;--bg3:#191d27;--bg4:#1f2430;
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.1);
+  --text:#e2e5ef;--text2:#8b91a8;--text3:#444c62;
+  --blue:#4a7cfc;--blue2:#6b96ff;
+  --green:#22c77a;--amber:#e8a030;--red:#e04545;--purple:#8b6cf0;
+  --r:10px;--rs:6px;
+}
+html,body{height:100%;font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh}
+
+/* ── NAV ── */
+nav{height:52px;display:flex;align-items:center;padding:0 16px;gap:12px;
+    border-bottom:1px solid var(--border);background:var(--bg);flex-shrink:0;z-index:100}
+.logo{font-size:15px;font-weight:700;letter-spacing:-.03em;color:#fff;
+      display:flex;align-items:center;gap:8px;margin-left:auto}
+.logo-mark{width:24px;height:24px;border-radius:7px;background:var(--blue);
+           display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.nav-badge{font-size:10px;padding:2px 9px;border-radius:20px;
+           border:1px solid rgba(74,124,252,.4);color:var(--blue2);letter-spacing:.05em}
+.nav-cities{display:flex;gap:4px}
+.city-btn{font-family:'Heebo',sans-serif;font-size:12px;padding:5px 13px;border-radius:20px;
+          border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}
+.city-btn:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+.city-btn.active{background:rgba(74,124,252,.15);color:var(--blue2);border-color:rgba(74,124,252,.3)}
+.mode-btns{display:flex;gap:2px;border-right:1px solid var(--border);padding-right:12px}
+.mode-btn{font-family:'Heebo',sans-serif;font-size:11px;padding:5px 11px;border-radius:var(--rs);
+          border:none;background:transparent;color:var(--text3);cursor:pointer;transition:all .15s}
+.mode-btn:hover{color:var(--text2)}
+.mode-btn.active{background:var(--bg3);color:var(--text);border:1px solid var(--border2)}
+
+/* ── LAYOUT ── */
+.main{display:flex;flex:1;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:300px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);
+         display:flex;flex-direction:column;overflow:hidden}
+.sb-head{padding:10px;border-bottom:1px solid var(--border);flex-shrink:0}
+.search-box{width:100%;padding:7px 10px;font-family:'Heebo',sans-serif;font-size:12px;
+            background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);
+            color:var(--text);outline:none;direction:rtl;transition:border-color .2s}
+.search-box:focus{border-color:var(--blue)}
+.search-box::placeholder{color:var(--text3)}
+.sb-tabs{display:flex;gap:3px;margin-top:8px}
+.sb-tab{flex:1;font-family:'Heebo',sans-serif;font-size:11px;padding:5px 4px;text-align:center;
+        border-radius:var(--rs);border:1px solid var(--border);background:transparent;
+        color:var(--text3);cursor:pointer;transition:all .15s}
+.sb-tab:hover{color:var(--text2);border-color:var(--border2)}
+.sb-tab.active{background:rgba(74,124,252,.12);color:var(--blue2);border-color:rgba(74,124,252,.25)}
+.sb-body{flex:1;overflow-y:auto;padding:8px}
+.sb-body::-webkit-scrollbar{width:3px}
+.sb-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* list items */
+.li{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+    padding:10px 12px;margin-bottom:6px;cursor:pointer;transition:all .15s}
+.li:hover{border-color:rgba(74,124,252,.35)}
+.li.sel{border-color:rgba(74,124,252,.5);background:rgba(74,124,252,.07)}
+.li-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.li-name{font-size:13px;font-weight:500}
+.score{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
+.score-h{background:rgba(34,199,122,.12);color:var(--green)}
+.score-m{background:rgba(232,160,48,.12);color:var(--amber)}
+.score-l{background:rgba(224,69,69,.12);color:var(--red)}
+.li-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}
+.tag{font-size:10px;color:var(--text3);padding:2px 6px;border-radius:6px;background:var(--bg4)}
+.mini-bar{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.mini-bar:last-child{margin-bottom:0}
+.mb-label{font-size:10px;color:var(--text3);min-width:52px}
+.mb-track{flex:1;height:3px;background:var(--bg);border-radius:2px;overflow:hidden}
+.mb-fill{height:100%;border-radius:2px}
+.mb-val{font-size:10px;color:var(--text3);min-width:24px;text-align:left}
+.sec-head{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;
+          letter-spacing:.07em;padding:8px 2px 5px}
+.street-li{padding:8px 10px;margin-bottom:4px;border-radius:var(--rs);
+           background:var(--bg3);border:1px solid var(--border);cursor:pointer;transition:all .15s}
+.street-li:hover{border-color:rgba(74,124,252,.3)}
+.st-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.st-name{font-size:12px;font-weight:500}
+.st-price{font-size:11px;font-weight:500;color:var(--blue2)}
+.st-badges{display:flex;gap:5px;flex-wrap:wrap}
+.pill{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500;display:inline-block}
+.pill-g{background:rgba(34,199,122,.12);color:var(--green)}
+.pill-r{background:rgba(224,69,69,.12);color:var(--red)}
+.pill-a{background:rgba(232,160,48,.12);color:var(--amber)}
+.pill-b{background:rgba(74,124,252,.12);color:var(--blue2)}
+.gap-li{padding:9px 10px;margin-bottom:5px;border-radius:var(--rs);
+        background:var(--bg3);border:1px solid var(--border);cursor:pointer;transition:all .15s}
+.gap-li:hover{border-color:rgba(224,69,69,.3)}
+.gap-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.gap-name{font-size:12px;font-weight:500}
+.gap-where{font-size:11px;color:var(--text3)}
+.stat-card{background:var(--bg3);border-radius:var(--rs);padding:10px 12px;margin-bottom:6px}
+.stat-label{font-size:10px;color:var(--text3);margin-bottom:3px}
+.stat-val{font-size:18px;font-weight:600}
+.stat-sub{font-size:10px;margin-top:2px}
+.up{color:var(--green)}
+
+/* ── MAP (SVG) ── */
+.map-area{flex:1;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.topbar{display:flex;gap:5px;padding:10px 12px;flex-shrink:0;flex-wrap:wrap}
+.chip{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;
+      padding:4px 12px;font-size:11px;color:var(--text2);white-space:nowrap}
+.chip b{color:var(--text);font-weight:500;margin-left:4px}
+.map-container{flex:1;position:relative;overflow:hidden}
+#svgmap{width:100%;height:100%;display:block;background:#0f1218}
+.hood-zone{cursor:pointer;transition:all .2s}
+.hood-zone:hover circle{fill-opacity:.3}
+.hood-label{font-family:'Heebo',sans-serif;font-size:12px;font-weight:700;
+            pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+.hood-score{font-family:'Heebo',sans-serif;font-size:10px;
+            pointer-events:none;text-anchor:middle;dominant-baseline:middle;opacity:.85}
+.map-legend{position:absolute;bottom:16px;left:14px;background:var(--bg2);
+            border:1px solid var(--border);border-radius:var(--r);padding:10px 13px}
+.leg-title{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;
+           letter-spacing:.06em;margin-bottom:7px}
+.leg-row{display:flex;align-items:center;gap:7px;margin-bottom:4px;font-size:11px;color:var(--text2)}
+.leg-row:last-child{margin-bottom:0}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* ── DETAIL PANEL ── */
+.dp{position:absolute;bottom:0;left:0;right:0;background:var(--bg2);
+    border-top:1px solid var(--border2);z-index:50;
+    transition:transform .3s cubic-bezier(.4,0,.2,1);transform:translateY(100%);
+    max-height:60vh;overflow-y:auto}
+.dp.open{transform:translateY(0)}
+.dp::-webkit-scrollbar{width:3px}
+.dp::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.dp-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;
+         border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg2);z-index:1}
+.dp-left{display:flex;align-items:center;gap:10px}
+.dp-title{font-size:15px;font-weight:600}
+.dp-sub{font-size:12px;color:var(--text2)}
+.dp-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;line-height:1;padding:2px}
+.dp-body{padding:14px 16px}
+.dp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:13px}
+.dp-m{background:var(--bg3);border-radius:var(--rs);padding:9px 11px}
+.dp-ml{font-size:10px;color:var(--text3);margin-bottom:3px}
+.dp-mv{font-size:16px;font-weight:600}
+.dp-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.card-s{background:var(--bg3);border-radius:var(--rs);padding:10px 12px}
+.card-title{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;
+            letter-spacing:.06em;margin-bottom:9px}
+.bar-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.bar-row:last-child{margin-bottom:0}
+.bar-l{font-size:11px;color:var(--text2);min-width:58px}
+.bar-t{flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.bar-f{height:100%;border-radius:3px}
+.bar-v{font-size:10px;color:var(--text3);min-width:28px;text-align:left}
+.gap-row{display:flex;align-items:center;justify-content:space-between;
+         padding:7px 0;border-bottom:1px solid var(--border)}
+.gap-row:last-child{border-bottom:none}
+.gap-l{font-size:12px;color:var(--text2)}
+.street-table .str-row{display:flex;align-items:center;justify-content:space-between;
+                        padding:6px 0;border-bottom:1px solid var(--border)}
+.street-table .str-row:last-child{border-bottom:none}
+.str-name{font-size:11px}
+.str-info{display:flex;gap:10px;align-items:center}
+.str-pr{font-size:11px;font-weight:500;color:var(--blue2)}
+.str-d{font-size:10px}
+.insight{background:rgba(34,199,122,.07);border:1px solid rgba(34,199,122,.15);
+         border-radius:var(--rs);padding:10px 12px;margin-top:10px}
+.insight-title{font-size:10px;font-weight:600;color:var(--green);margin-bottom:4px}
+.insight-text{font-size:11px;color:var(--text2);line-height:1.55}
+.analyze-btn{margin-top:10px;width:100%;font-family:'Heebo',sans-serif;font-size:11px;
+             padding:8px;background:rgba(74,124,252,.12);color:var(--blue2);
+             border:1px solid rgba(74,124,252,.22);border-radius:var(--rs);cursor:pointer;transition:all .15s}
+.analyze-btn:hover{background:rgba(74,124,252,.22)}
+
+/* ── PROJECT PANEL ── */
+.proj-panel{position:absolute;top:0;right:0;bottom:0;width:360px;background:var(--bg2);
+            border-left:1px solid var(--border2);z-index:60;overflow-y:auto;
+            transition:transform .3s cubic-bezier(.4,0,.2,1);transform:translateX(-100%)}
+.proj-panel.open{transform:translateX(0)}
+.proj-panel::-webkit-scrollbar{width:3px}
+.proj-panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.proj-head{padding:12px 14px;border-bottom:1px solid var(--border);
+           position:sticky;top:0;background:var(--bg2);z-index:1}
+.proj-head-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.proj-title{font-size:13px;font-weight:600}
+.proj-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:19px}
+.proj-inp{width:100%;padding:8px 10px;font-family:'Heebo',sans-serif;font-size:12px;
+          background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);
+          color:var(--text);outline:none;direction:rtl;margin-bottom:8px;transition:border-color .2s}
+.proj-inp:focus{border-color:var(--blue)}
+.proj-inp::placeholder{color:var(--text3)}
+.proj-btn{width:100%;font-family:'Heebo',sans-serif;font-size:12px;font-weight:500;
+          padding:9px;background:var(--blue);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;transition:background .15s}
+.proj-btn:hover{background:var(--blue2)}
+.proj-body{padding:12px 14px}
+.p-section{margin-bottom:14px}
+.p-sec-title{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;
+             letter-spacing:.07em;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.p-grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.p-m{background:var(--bg3);border-radius:var(--rs);padding:8px 10px}
+.p-ml{font-size:10px;color:var(--text3);margin-bottom:2px}
+.p-mv{font-size:15px;font-weight:600}
+.score-big{display:flex;flex-direction:column;align-items:center;padding:14px;
+           background:var(--bg3);border-radius:var(--r);margin-bottom:10px;text-align:center}
+.score-num{font-size:46px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.score-lbl{font-size:11px;color:var(--text2);margin-top:4px}
+.score-desc{font-size:11px;color:var(--text3);margin-top:8px;line-height:1.5;max-width:180px}
+.rec-row{display:flex;align-items:center;justify-content:space-between;
+         padding:8px 0;border-bottom:1px solid var(--border)}
+.rec-row:last-child{border-bottom:none}
+.rec-t{font-size:12px}
+.rec-r{display:flex;align-items:center;gap:7px}
+.rec-track{width:65px;height:4px;background:var(--bg);border-radius:2px;overflow:hidden}
+.rec-fill{height:100%;border-radius:2px}
+.rec-pct{font-size:11px;font-weight:500;min-width:28px;text-align:left}
+.rec-price{font-size:10px;color:var(--blue2)}
+.comp-row{display:flex;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);gap:6px;font-size:11px}
+.comp-row:last-child{border-bottom:none}
+.comp-row.cur{background:rgba(74,124,252,.06);margin:0 -4px;padding:6px 4px;border-radius:4px}
+.comp-name{min-width:100px;font-weight:500}
+.comp-v{color:var(--text2);flex:1;text-align:center}
+.ins2{border-radius:var(--rs);padding:9px 11px;margin-bottom:6px}
+.ins2:last-child{margin-bottom:0}
+.ins2-blue{background:rgba(74,124,252,.07);border:1px solid rgba(74,124,252,.14)}
+.ins2-green{background:rgba(34,199,122,.07);border:1px solid rgba(34,199,122,.14)}
+.ins2-amber{background:rgba(232,160,48,.07);border:1px solid rgba(232,160,48,.14)}
+.ins2-title{font-size:10px;font-weight:600;margin-bottom:3px}
+.tc-blue{color:var(--blue2)}.tc-green{color:var(--green)}.tc-amber{color:var(--amber)}
+.ins2-text{font-size:11px;color:var(--text2);line-height:1.5}
+.empty-state{font-size:12px;color:var(--text3);text-align:center;padding:40px 20px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- NAV -->
+<nav>
+  <div class="mode-btns">
+    <button class="mode-btn active" id="mb-map" onclick="setMode('map')">מפה</button>
+    <button class="mode-btn" id="mb-proj" onclick="setMode('project')">ניתוח פרויקט</button>
+  </div>
+  <div class="nav-cities" id="city-btns">
+    <button class="city-btn active" onclick="setCity('rehovot')">רחובות</button>
+    <button class="city-btn" onclick="setCity('rishon')">ראשון לציון</button>
+    <button class="city-btn" onclick="setCity('petah')">פתח תקווה</button>
+    <button class="city-btn" onclick="setCity('nes')">נס ציונה</button>
+  </div>
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    SupplySight
+    <span class="nav-badge">DEMO</span>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-head">
+      <input class="search-box" id="search" type="text" placeholder="חפש שכונה או רחוב..." oninput="doSearch(this.value)">
+      <div class="sb-tabs">
+        <button class="sb-tab active" onclick="setTab(0)">שכונות</button>
+        <button class="sb-tab" onclick="setTab(1)">רחובות</button>
+        <button class="sb-tab" onclick="setTab(2)">פערים</button>
+        <button class="sb-tab" onclick="setTab(3)">נתונים</button>
+      </div>
+    </div>
+    <div class="sb-body" id="sb-body"></div>
+  </div>
+
+  <!-- MAP -->
+  <div class="map-area">
+    <div class="topbar" id="topbar"></div>
+    <div class="map-container">
+      <svg id="svgmap" viewBox="0 0 700 500" preserveAspectRatio="xMidYMid meet"></svg>
+
+      <div class="map-legend">
+        <div class="leg-title">ציון הזדמנות</div>
+        <div class="leg-row"><div class="leg-dot" style="background:var(--green)"></div>גבוה (8+)</div>
+        <div class="leg-row"><div class="leg-dot" style="background:var(--amber)"></div>בינוני (6.5–8)</div>
+        <div class="leg-row"><div class="leg-dot" style="background:var(--red)"></div>נמוך (מתחת 6.5)</div>
+        <div class="leg-row"><div class="leg-dot" style="background:var(--purple)"></div>בנייה אינטנסיבית</div>
+      </div>
+
+      <!-- Detail panel -->
+      <div class="dp" id="dp">
+        <div class="dp-head">
+          <div class="dp-left">
+            <div>
+              <div class="dp-title" id="dp-title"></div>
+              <div class="dp-sub" id="dp-sub"></div>
+            </div>
+            <div id="dp-badge"></div>
+          </div>
+          <button class="dp-close" onclick="closeDp()">×</button>
+        </div>
+        <div class="dp-body" id="dp-body"></div>
+      </div>
+
+      <!-- Project panel -->
+      <div class="proj-panel" id="proj-panel">
+        <div class="proj-head">
+          <div class="proj-head-top">
+            <div class="proj-title">ניתוח פרויקט</div>
+            <button class="proj-close" onclick="closeProj()">×</button>
+          </div>
+          <input class="proj-inp" id="proj-addr" type="text" placeholder="כתובת פרויקט (למשל: נפתלי בן אפרים, רחובות)">
+          <button class="proj-btn" onclick="runAnalysis()">נתח פרויקט</button>
+        </div>
+        <div class="proj-body" id="proj-body">
+          <div class="empty-state">הכנס כתובת פרויקט<br>ולחץ "נתח פרויקט"<br>לקבלת ניתוח מלא</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────
+const DB = {
+  rehovot: {
+    name: 'רחובות',
+    stats: { units: 52400, building: 3820, plan: 6100, religious: 42, socio: 6.4, growth: 2.1, score: 7.2 },
+    hoods: [
+      {
+        id: 'af', name: 'אפרים-סלע', type: 'מסורתי-דתי', score: 8.0,
+        cx: 240, cy: 265, r: 58, color: '#22c77a',
+        units: 4200, building: 160, plan: 380, price: 28000, religious: 62, socio: 5.8, fam: 3.9,
+        mix: [{ l: '3 חד\'', v: 20, c: '#4a7cfc' }, { l: '4 חד\'', v: 40, c: '#22c77a' }, { l: '5 חד\'', v: 28, c: '#e8a030' }, { l: '6+ חד\'', v: 12, c: '#e04545' }],
+        gaps: [{ l: 'דירות 5-6 חד\' חדשות', p: 'pill-r', t: 'מחסור חריף' }, { l: 'דירות גן / גג', p: 'pill-r', t: 'נדיר מאוד' }, { l: 'דירות 4 חד\'', p: 'pill-a', t: 'ביקוש עולה' }],
+        insight: 'שכונה מסורתית-דתית ותיקה, מאוכלסת ב-80 שנה. גן ילדים ממש ברחוב נפתלי בן אפרים 4. בצמידות לקריית משה הנמצאת בפינוי-בינוי — מקור ביקוש ייחודי.',
+        streets: [{ name: 'נפתלי בן אפרים', price: 28000, supply: 'נמוך', demand: 'גבוה', proj: 1 }, { name: 'לסקוב', price: 27000, supply: 'בינוני', demand: 'גבוה', proj: 0 }, { name: 'מוטה גור', price: 26500, supply: 'נמוך', demand: 'בינוני', proj: 0 }]
+      },
+      {
+        id: 'sha', name: 'שעריים מזרחי', type: 'דתי-מסורתי', score: 7.5,
+        cx: 430, cy: 185, r: 55, color: '#22c77a',
+        units: 4800, building: 180, plan: 420, price: 26000, religious: 68, socio: 5.6, fam: 4.1,
+        mix: [{ l: '3 חד\'', v: 22, c: '#4a7cfc' }, { l: '4 חד\'', v: 38, c: '#22c77a' }, { l: '5 חד\'', v: 28, c: '#e8a030' }, { l: '6+ חד\'', v: 12, c: '#e04545' }],
+        gaps: [{ l: 'דירות 5-6 חד\'', p: 'pill-r', t: 'מחסור' }, { l: 'דירות גן', p: 'pill-r', t: 'נדיר' }, { l: 'פינוי-בינוי', p: 'pill-b', t: 'פוטנציאל' }],
+        insight: 'לב הקהילה הדתית-לאומית של רחובות. ריכוז בתי כנסת, ישיבות ומוסדות דת. ביקוש גבוה ל-5+ חדרים.',
+        streets: [{ name: 'הרב קוק', price: 27500, supply: 'נמוך', demand: 'גבוה', proj: 0 }, { name: 'שבזי', price: 25000, supply: 'בינוני', demand: 'גבוה', proj: 1 }]
+      },
+      {
+        id: 'ctr', name: 'מרכז העיר', type: 'מעורב', score: 7.0,
+        cx: 310, cy: 275, r: 65, color: '#e8a030',
+        units: 8200, building: 620, plan: 1100, price: 25000, religious: 28, socio: 6.8, fam: 3.1,
+        mix: [{ l: '3 חד\'', v: 28, c: '#4a7cfc' }, { l: '4 חד\'', v: 38, c: '#22c77a' }, { l: '5 חד\'', v: 26, c: '#e8a030' }, { l: '6+ חד\'', v: 8, c: '#e04545' }],
+        gaps: [{ l: 'דירות 2-3 חד\' חדשות', p: 'pill-r', t: 'מחסור' }, { l: 'פינוי-בינוי', p: 'pill-b', t: 'פוטנציאל' }],
+        insight: 'אזור בוגר עם פוטנציאל פינוי-בינוי. ביקוש קבוע מאוניברסיטת ויצמן הסמוכה.',
+        streets: [{ name: 'הרצל', price: 25000, supply: 'גבוה', demand: 'בינוני', proj: 3 }, { name: 'שד\' ויצמן', price: 26000, supply: 'נמוך', demand: 'גבוה', proj: 1 }]
+      },
+      {
+        id: 'hatz', name: 'חצרות המושבה', type: 'מודרני', score: 6.3,
+        cx: 430, cy: 345, r: 52, color: '#8b6cf0',
+        units: 3400, building: 1200, plan: 2400, price: 32000, religious: 18, socio: 7.4, fam: 2.9,
+        mix: [{ l: '3 חד\'', v: 26, c: '#4a7cfc' }, { l: '4 חד\'', v: 48, c: '#22c77a' }, { l: '5 חד\'', v: 22, c: '#e8a030' }, { l: '6+ חד\'', v: 4, c: '#e04545' }],
+        gaps: [{ l: 'תחרות גבוהה', p: 'pill-r', t: '8 פרויקטים פעילים' }],
+        insight: 'שכונה חדשה עם בנייה אינטנסיבית. 32K ₪/מ"ר. תחרות גבוהה — נדרש בידול חזק.',
+        streets: [{ name: 'חצרות המושבה', price: 32000, supply: 'גבוה', demand: 'גבוה', proj: 5 }]
+      },
+      {
+        id: 'kd', name: 'קריית דוד', type: 'דתי-לאומי', score: 7.8,
+        cx: 200, cy: 175, r: 50, color: '#22c77a',
+        units: 3600, building: 240, plan: 580, price: 27000, religious: 66, socio: 6.1, fam: 4.3,
+        mix: [{ l: '3 חד\'', v: 14, c: '#4a7cfc' }, { l: '4 חד\'', v: 34, c: '#22c77a' }, { l: '5 חד\'', v: 36, c: '#e8a030' }, { l: '6+ חד\'', v: 16, c: '#e04545' }],
+        gaps: [{ l: 'דירות 5-6 חד\'', p: 'pill-r', t: 'מחסור חריף' }, { l: 'דירות גן', p: 'pill-r', t: 'מחסור' }, { l: 'תחרות', p: 'pill-g', t: 'נמוכה מאוד' }],
+        insight: 'שכונה דתית-לאומית מבוססת. ביקוש גבוה לדירות גדולות עם פחות תחרות.',
+        streets: [{ name: 'הנביאים', price: 27000, supply: 'נמוך', demand: 'גבוה', proj: 1 }, { name: 'בן גוריון', price: 26000, supply: 'בינוני', demand: 'בינוני', proj: 0 }]
+      },
+      {
+        id: 'yv', name: 'היובל', type: 'מעורב', score: 6.8,
+        cx: 480, cy: 300, r: 50, color: '#e8a030',
+        units: 5200, building: 310, plan: 580, price: 27000, religious: 24, socio: 7.0, fam: 3.2,
+        mix: [{ l: '3 חד\'', v: 24, c: '#4a7cfc' }, { l: '4 חד\'', v: 44, c: '#22c77a' }, { l: '5 חד\'', v: 26, c: '#e8a030' }, { l: '6+ חד\'', v: 6, c: '#e04545' }],
+        gaps: [{ l: 'פינוי-בינוי', p: 'pill-b', t: 'פוטנציאל' }, { l: 'תחרות', p: 'pill-g', t: 'נמוכה' }],
+        insight: 'שכונה מאוזנת עם 2 פארקים גדולים. בתי ספר טובים ומרכזי קניות. מתאים לשדרוג.',
+        streets: [{ name: 'שד\' היובל', price: 27000, supply: 'בינוני', demand: 'בינוני', proj: 1 }]
+      }
+    ]
+  },
+  rishon: {
+    name: 'ראשון לציון',
+    stats: { units: 148000, building: 8200, plan: 14000, religious: 30, socio: 7.1, growth: 1.8, score: 6.1 },
+    hoods: [
+      { id: 'r1', name: 'מרכז העיר', type: 'עירוני', score: 6.8, cx: 340, cy: 230, r: 70, color: '#e8a030', units: 24000, building: 1800, plan: 3200, price: 23000, religious: 22, socio: 7.2, fam: 3.0, mix: [{ l: '3 חד\'', v: 28, c: '#4a7cfc' }, { l: '4 חד\'', v: 40, c: '#22c77a' }, { l: '5 חד\'', v: 24, c: '#e8a030' }, { l: '6+', v: 8, c: '#e04545' }], gaps: [{ l: 'דירות 2-3 חד\'', p: 'pill-a', t: 'ביקוש קיים' }], insight: 'עיר גדולה ותחרותית. ביקוש יציב לכל גדלי הדירות.', streets: [{ name: 'הרצל', price: 22000, supply: 'בינוני', demand: 'גבוה', proj: 3 }, { name: 'רוטשילד', price: 23500, supply: 'נמוך', demand: 'גבוה', proj: 2 }] },
+      { id: 'r2', name: 'רמת אליהו', type: 'מסורתי', score: 7.1, cx: 490, cy: 320, r: 55, color: '#22c77a', units: 8200, building: 540, plan: 1100, price: 24000, religious: 48, socio: 6.2, fam: 3.8, mix: [{ l: '3 חד\'', v: 22, c: '#4a7cfc' }, { l: '4 חד\'', v: 36, c: '#22c77a' }, { l: '5 חד\'', v: 30, c: '#e8a030' }, { l: '6+', v: 12, c: '#e04545' }], gaps: [{ l: 'דירות 5+ חד\'', p: 'pill-r', t: 'מחסור' }, { l: 'דירות גן', p: 'pill-a', t: 'ביקוש קיים' }], insight: 'שכונה מסורתית עם ביקוש לדירות גדולות.', streets: [{ name: 'רמת אליהו', price: 24000, supply: 'נמוך', demand: 'גבוה', proj: 1 }] },
+      { id: 'r3', name: 'נחלת יהודה', type: 'חילוני', score: 5.9, cx: 200, cy: 340, r: 58, color: '#e04545', units: 12000, building: 800, plan: 1400, price: 22000, religious: 18, socio: 6.8, fam: 2.8, mix: [{ l: '3 חד\'', v: 34, c: '#4a7cfc' }, { l: '4 חד\'', v: 36, c: '#22c77a' }, { l: '5 חד\'', v: 24, c: '#e8a030' }, { l: '6+', v: 6, c: '#e04545' }], gaps: [{ l: 'פינוי-בינוי', p: 'pill-b', t: 'פוטנציאל' }], insight: 'שכונה ותיקה עם פוטנציאל פינוי-בינוי.', streets: [{ name: 'נחלת יהודה', price: 22000, supply: 'בינוני', demand: 'בינוני', proj: 0 }] }
+    ]
+  },
+  petah: {
+    name: 'פתח תקווה',
+    stats: { units: 112000, building: 5400, plan: 9800, religious: 55, socio: 5.9, growth: 2.4, score: 7.8 },
+    hoods: [
+      { id: 'p1', name: 'מרכז העיר', type: 'מעורב', score: 7.4, cx: 310, cy: 248, r: 66, color: '#e8a030', units: 18000, building: 980, plan: 2200, price: 26000, religious: 42, socio: 6.2, fam: 3.6, mix: [{ l: '3 חד\'', v: 20, c: '#4a7cfc' }, { l: '4 חד\'', v: 36, c: '#22c77a' }, { l: '5 חד\'', v: 30, c: '#e8a030' }, { l: '6+', v: 14, c: '#e04545' }], gaps: [{ l: 'דירות 5+ חד\'', p: 'pill-a', t: 'ביקוש עולה' }], insight: 'מרכז עיר פעיל עם אוכלוסייה מגוונת. ביקוש רחב.', streets: [{ name: 'ז\'בוטינסקי', price: 26000, supply: 'בינוני', demand: 'גבוה', proj: 2 }] },
+      { id: 'p2', name: 'כפר גנים', type: 'דתי', score: 8.6, cx: 490, cy: 180, r: 54, color: '#22c77a', units: 7200, building: 340, plan: 860, price: 27500, religious: 82, socio: 5.6, fam: 4.8, mix: [{ l: '3 חד\'', v: 10, c: '#4a7cfc' }, { l: '4 חד\'', v: 26, c: '#22c77a' }, { l: '5 חד\'', v: 38, c: '#e8a030' }, { l: '6+', v: 26, c: '#e04545' }], gaps: [{ l: 'דירות 5-6 חד\'', p: 'pill-r', t: 'מחסור חריף' }, { l: 'דירות גן', p: 'pill-r', t: 'נדיר' }, { l: 'תחרות', p: 'pill-g', t: 'נמוכה' }], insight: 'ההזדמנות הגבוהה ביותר בפ"ת. 82% דתיים, ממוצע 4.8 ילדים. מחסור עצום בדירות גדולות.', streets: [{ name: 'כפר גנים', price: 27500, supply: 'נמוך', demand: 'גבוה מאוד', proj: 1 }, { name: 'הרב קוק', price: 27000, supply: 'נמוך', demand: 'גבוה', proj: 0 }] },
+      { id: 'p3', name: 'קריית אריה', type: 'מסחרי-מעורב', score: 7.1, cx: 195, cy: 325, r: 52, color: '#e8a030', units: 9400, building: 680, plan: 1400, price: 25500, religious: 36, socio: 6.4, fam: 3.2, mix: [{ l: '3 חד\'', v: 26, c: '#4a7cfc' }, { l: '4 חד\'', v: 38, c: '#22c77a' }, { l: '5 חד\'', v: 28, c: '#e8a030' }, { l: '6+', v: 8, c: '#e04545' }], gaps: [{ l: 'דיור ליד תעסוקה', p: 'pill-b', t: 'מגמה עולה' }], insight: 'אזור מתפתח ליד אזורי תעסוקה. ביקוש עולה מעובדי הייטק.', streets: [{ name: 'קריית אריה', price: 25500, supply: 'בינוני', demand: 'גבוה', proj: 2 }] }
+    ]
+  },
+  nes: {
+    name: 'נס ציונה',
+    stats: { units: 38000, building: 2100, plan: 4200, religious: 26, socio: 7.6, growth: 1.9, score: 6.9 },
+    hoods: [
+      { id: 'n1', name: 'מרכז נס ציונה', type: 'חילוני-אמיד', score: 6.9, cx: 310, cy: 235, r: 62, color: '#e8a030', units: 16000, building: 900, plan: 1800, price: 28000, religious: 22, socio: 7.8, fam: 2.9, mix: [{ l: '3 חד\'', v: 30, c: '#4a7cfc' }, { l: '4 חד\'', v: 42, c: '#22c77a' }, { l: '5 חד\'', v: 22, c: '#e8a030' }, { l: '6+', v: 6, c: '#e04545' }], gaps: [{ l: 'דירות יוקרה', p: 'pill-b', t: 'ביקוש גובר' }], insight: 'עיר שקטה ואיכותית. ביקוש מאמידים. פרמיה על נוף ואיכות חיים.', streets: [{ name: 'ויצמן', price: 28000, supply: 'נמוך', demand: 'גבוה', proj: 2 }] },
+      { id: 'n2', name: 'שכונה דרומית', type: 'מסורתי', score: 7.4, cx: 490, cy: 330, r: 50, color: '#22c77a', units: 8200, building: 420, plan: 900, price: 26500, religious: 44, socio: 7.0, fam: 3.6, mix: [{ l: '3 חד\'', v: 26, c: '#4a7cfc' }, { l: '4 חד\'', v: 40, c: '#22c77a' }, { l: '5 חד\'', v: 28, c: '#e8a030' }, { l: '6+', v: 6, c: '#e04545' }], gaps: [{ l: 'דירות 5+ חד\'', p: 'pill-r', t: 'מחסור' }, { l: 'תחרות', p: 'pill-g', t: 'נמוכה' }], insight: 'שכונה מסורתית שקטה עם פוטנציאל עלייה. מחיר נמוך יותר מהצפון.', streets: [{ name: 'שד\' בן גוריון', price: 26500, supply: 'נמוך', demand: 'גבוה', proj: 0 }] }
+    ]
+  }
+};
+
+// ── STATE ─────────────────────────────────────────────
+let city = 'rehovot', tab = 0, selId = null, appMode = 'map';
+
+// ── HELPERS ───────────────────────────────────────────
+const C = () => DB[city];
+const H = id => C().hoods.find(h => h.id === id);
+const scoreClass = s => s >= 8 ? 'score-h' : s >= 6.5 ? 'score-m' : 'score-l';
+const demandColor = d => d.includes('גבוה') ? 'var(--green)' : d === 'נמוך' ? 'var(--red)' : 'var(--amber)';
+const supplyColor = s => s === 'נמוך' ? 'var(--red)' : s === 'גבוה' ? 'var(--green)' : 'var(--amber)';
+
+// ── INIT ──────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => { render(); });
+
+function render() {
+  renderMap();
+  renderTopbar();
+  renderSidebar();
+}
+
+// ── MODE ──────────────────────────────────────────────
+function setMode(m) {
+  appMode = m;
+  document.getElementById('mb-map').classList.toggle('active', m === 'map');
+  document.getElementById('mb-proj').classList.toggle('active', m === 'project');
+  document.getElementById('proj-panel').classList.toggle('open', m === 'project');
+}
+
+function closeProj() { setMode('map'); }
+
+// ── CITY ──────────────────────────────────────────────
+function setCity(k) {
+  city = k; selId = null;
+  document.querySelectorAll('.city-btn').forEach((b, i) =>
+    b.classList.toggle('active', ['rehovot', 'rishon', 'petah', 'nes'][i] === k));
+  closeDp();
+  render();
+}
+
+// ── MAP ───────────────────────────────────────────────
+function renderMap() {
+  const svg = document.getElementById('svgmap');
+  const hoods = C().hoods;
+
+  // Background
+  let h = `<rect width="700" height="500" fill="#0f1218"/>`;
+
+  // Street grid - denser, more city-like
+  for (let y = 0; y < 500; y += 32) h += `<line x1="0" y1="${y}" x2="700" y2="${y}" stroke="#161b26" stroke-width="1"/>`;
+  for (let x = 0; x < 700; x += 38) h += `<line x1="${x}" y1="0" x2="${x}" y2="500" stroke="#161b26" stroke-width="1"/>`;
+
+  // Main roads
+  const roads = [
+    [0,165,700,165],[0,255,700,255],[0,360,700,360],
+    [140,0,140,500],[310,0,310,500],[490,0,490,500]
+  ];
+  roads.forEach(([x1,y1,x2,y2])=>{ h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1e2535" stroke-width="2.5"/>`; });
+
+  // City blocks (rectangles scattered around)
+  const blocks = [
+    [160,80,110,60],[320,80,100,50],[450,100,90,45],[550,80,80,40],
+    [80,200,80,50],[200,180,90,55],[380,190,80,45],[520,180,100,55],[620,200,60,45],
+    [100,300,100,45],[250,290,80,50],[420,310,90,40],[560,295,80,50],[650,305,40,40],
+    [150,400,90,50],[300,390,80,45],[460,405,100,40],[590,400,80,45],
+    [80,440,60,40],[680,140,15,50]
+  ];
+  blocks.forEach(([x,y,w,h2])=>{ h+=`<rect x="${x}" y="${y}" width="${w}" height="${h2}" rx="2" fill="#13171f" stroke="#1a2030" stroke-width="0.5"/>`; });
+
+  // Park areas (greenish)
+  h+=`<ellipse cx="580" cy="240" rx="45" ry="30" fill="#0e1a14" stroke="#1a2e1a" stroke-width="1"/>`;
+  h+=`<ellipse cx="120" cy="340" rx="35" ry="25" fill="#0e1a14" stroke="#1a2e1a" stroke-width="1"/>`;
+
+  // City name watermark
+  h+=`<text x="350" y="490" text-anchor="middle" font-family="Heebo,sans-serif" font-size="11" fill="#1a2035" letter-spacing="4">${C().name.toUpperCase()}</text>`;
+
+  // Hood glow effect (outer halo for selected)
+  hoods.forEach(n => {
+    if(selId===n.id){
+      h+=`<circle cx="${n.cx}" cy="${n.cy}" r="${n.r+18}" fill="none" stroke="${n.color}" stroke-width="1" stroke-opacity=".12"/>`;
+      h+=`<circle cx="${n.cx}" cy="${n.cy}" r="${n.r+8}" fill="none" stroke="${n.color}" stroke-width="1" stroke-opacity=".2"/>`;
+    }
+  });
+
+  // Hood circles
+  hoods.forEach(n => {
+    const isSel = selId===n.id;
+    const op = isSel ? 0.28 : 0.14;
+    const sop = isSel ? 0.9 : 0.55;
+    const sw = isSel ? 2.5 : 1.5;
+    h += `<g style="cursor:pointer" onclick="selectHood('${n.id}')">
+      <circle cx="${n.cx}" cy="${n.cy}" r="${n.r}" fill="${n.color}" fill-opacity="${op}" stroke="${n.color}" stroke-opacity="${sop}" stroke-width="${sw}" stroke-dasharray="${isSel?'none':'none'}"/>
+      <circle cx="${n.cx}" cy="${n.cy}" r="${n.r}" fill="transparent" stroke="none"/>
+    </g>`;
+  });
+
+  // Hood labels (on top, no pointer events)
+  hoods.forEach(n => {
+    const isSel = selId===n.id;
+    const fs = isSel ? 12 : 11;
+    const fw = isSel ? '700' : '600';
+    // Background pill for label
+    const nameW = n.name.length * (isSel?7.5:7);
+    h += `<g style="pointer-events:none">
+      <rect x="${n.cx - nameW/2 - 6}" y="${n.cy - 14}" width="${nameW+12}" height="18" rx="9"
+            fill="${n.color}" fill-opacity="${isSel?0.22:0.12}" stroke="${n.color}" stroke-opacity=".35" stroke-width="1"/>
+      <text x="${n.cx}" y="${n.cy - 1}" text-anchor="middle" dominant-baseline="middle"
+            font-family="Heebo,sans-serif" font-size="${fs}" font-weight="${fw}" fill="${n.color}">${n.name}</text>
+      <text x="${n.cx}" y="${n.cy + 14}" text-anchor="middle" dominant-baseline="middle"
+            font-family="Heebo,sans-serif" font-size="11" fill="${n.color}" opacity=".85">${n.score}</text>
+    </g>`;
+  });
+
+  svg.innerHTML = h;
+}
+
+// ── TOPBAR ────────────────────────────────────────────
+function renderTopbar() {
+  const s = C().stats;
+  document.getElementById('topbar').innerHTML = `
+    <div class="chip"><b>${C().name}</b></div>
+    <div class="chip"><b>${s.units.toLocaleString()}</b> יחידות קיימות</div>
+    <div class="chip"><b>${s.building.toLocaleString()}</b> בבנייה</div>
+    <div class="chip"><b>${s.religious}%</b> דתי+מסורתי</div>
+    <div class="chip">ציון ממוצע <b style="color:var(--green)">${s.score}</b></div>`;
+}
+
+// ── SIDEBAR ───────────────────────────────────────────
+function setTab(i) {
+  tab = i;
+  document.querySelectorAll('.sb-tab').forEach((b, j) => b.classList.toggle('active', j === i));
+  renderSidebar();
+}
+
+function doSearch(v) { renderSidebar(v); }
+
+function renderSidebar(f = '') {
+  const hoods = C().hoods.filter(n =>
+    !f || n.name.includes(f) || n.type.includes(f) || n.streets.some(s => s.name.includes(f)));
+  let h = '';
+
+  if (tab === 0) {
+    hoods.forEach(n => {
+      h += `<div class="li ${selId === n.id ? 'sel' : ''}" onclick="selectHood('${n.id}')">
+        <div class="li-top">
+          <span class="li-name">${n.name}</span>
+          <span class="score ${scoreClass(n.score)}">${n.score}</span>
+        </div>
+        <div class="li-tags">
+          <span class="tag">${n.type}</span>
+          <span class="tag">${n.units.toLocaleString()} יח"ד</span>
+          <span class="tag">${n.religious}% דתי</span>
+          <span class="tag">${n.price.toLocaleString()} ₪/מ"ר</span>
+        </div>
+        ${n.mix.map(m => `<div class="mini-bar">
+          <span class="mb-label">${m.l}</span>
+          <div class="mb-track"><div class="mb-fill" style="width:${m.v}%;background:${m.c}"></div></div>
+          <span class="mb-val">${m.v}%</span>
+        </div>`).join('')}
+      </div>`;
+    });
+  } else if (tab === 1) {
+    // Each hood shows collapsed; selected hood expands to show streets
+    hoods.forEach(n => {
+      const isSelected = selId === n.id;
+      const sc = n.score >= 8 ? 'score-h' : n.score >= 6.5 ? 'score-m' : 'score-l';
+      const streetsHtml = n.streets.map(s => {
+        const dCls = s.demand.includes('גבוה') ? 'pill-g' : s.demand === 'נמוך' ? 'pill-r' : 'pill-a';
+        const sCls = s.supply === 'נמוך' ? 'pill-r' : s.supply === 'גבוה' ? 'pill-g' : 'pill-a';
+        const projHtml = s.proj ? `<span class="pill pill-b">${s.proj} פרויקטים</span>` : '';
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-size:12px;font-weight:500;margin-bottom:4px">${s.name}</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <span class="pill ${dCls}">ביקוש ${s.demand}</span>
+              <span class="pill ${sCls}">היצע ${s.supply}</span>
+              ${projHtml}
+            </div>
+          </div>
+          <span style="font-size:13px;font-weight:500;color:var(--blue2);white-space:nowrap">${s.price.toLocaleString()} ₪/מ"ר</span>
+        </div>`;
+      }).join('');
+      h += `<div class="li ${isSelected ? 'sel' : ''}" onclick="selectHood('${n.id}')">
+        <div class="li-top">
+          <span class="li-name">${n.name}</span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="score ${sc}">${n.score}</span>
+            <span style="color:var(--text3);font-size:11px">${isSelected ? '▲' : '▼'}</span>
+          </div>
+        </div>
+        <div class="li-tags">
+          <span class="tag">${n.type}</span>
+          <span class="tag">${n.price.toLocaleString()} ₪/מ"ר</span>
+          ${!isSelected ? `<span class="tag">${n.streets.length} רחובות</span>` : ''}
+        </div>
+        ${isSelected ? `<div style="border-top:1px solid var(--border);margin-top:6px;padding-top:2px">${streetsHtml}</div>` : ''}
+      </div>`;
+    });
+  } else if (tab === 2) {
+    const red = [], amb = [];
+    hoods.forEach(n => n.gaps.forEach(g => {
+      (g.p === 'pill-r' ? red : g.p === 'pill-a' ? amb : []).push({ ...g, nn: n.name, nid: n.id });
+    }));
+    if (red.length) {
+      h += `<div class="sec-head">מחסור חריף — הזדמנויות</div>`;
+      red.forEach(g => { h += `<div class="gap-li" onclick="selectHood('${g.nid}')"><div class="gap-top"><span class="gap-name">${g.l}</span><span class="pill pill-r">${g.t}</span></div><div class="gap-where">${g.nn}</div></div>`; });
+    }
+    if (amb.length) {
+      h += `<div class="sec-head">ביקוש עולה</div>`;
+      amb.forEach(g => { h += `<div class="gap-li" onclick="selectHood('${g.nid}')"><div class="gap-top"><span class="gap-name">${g.l}</span><span class="pill pill-a">${g.t}</span></div><div class="gap-where">${g.nn}</div></div>`; });
+    }
+    if (!red.length && !amb.length) h = `<div class="empty-state">אין פערים לסינון זה</div>`;
+  } else {
+    const s = C().stats;
+    const avg = (C().hoods.reduce((a, b) => a + b.score, 0) / C().hoods.length).toFixed(1);
+    h = `<div class="stat-card"><div class="stat-label">שם העיר</div><div class="stat-val" style="font-size:15px">${C().name}</div></div>` +
+      [['יחידות קיימות', s.units.toLocaleString(), ''], ['בבנייה', s.building.toLocaleString(), 'up'], ['בתכנון', s.plan.toLocaleString(), ''],
+        ['דתי+מסורתי', s.religious + '%', ''], ['סוציו-אקו\'', s.socio + '/10', ''], ['גידול שנתי', '+' + s.growth + '%', 'up'],
+        ['ציון ממוצע', avg, 'up'], ['שכונות', C().hoods.length, '']]
+        .map(([l, v, c]) => `<div class="stat-card"><div class="stat-label">${l}</div><div class="stat-val ${c}">${v}</div></div>`).join('') +
+      `<div class="sec-head">דירוג שכונות</div>` +
+      [...C().hoods].sort((a, b) => b.score - a.score).map((n, i) =>
+        `<div class="li" style="cursor:pointer;padding:8px 12px" onclick="selectHood('${n.id}')">
+          <div class="li-top">
+            <div style="display:flex;align-items:center;gap:7px">
+              <span style="font-size:10px;color:var(--text3);min-width:18px">#${i + 1}</span>
+              <span class="li-name">${n.name}</span>
+            </div>
+            <span class="score ${scoreClass(n.score)}">${n.score}</span>
+          </div>
+        </div>`).join('');
+  }
+
+  if (!h) h = `<div class="empty-state">אין תוצאות לחיפוש זה</div>`;
+  document.getElementById('sb-body').innerHTML = h;
+}
+
+// ── SELECT HOOD ───────────────────────────────────────
+function selectHood(id) {
+  selId = id;
+  const n = H(id);
+  if (!n) return;
+  renderSidebar(document.getElementById('search').value);
+  renderMap();
+
+  document.getElementById('dp-title').textContent = n.name;
+  document.getElementById('dp-sub').textContent = `${n.type} · ${C().name}`;
+  document.getElementById('dp-badge').innerHTML =
+    `<span class="score ${scoreClass(n.score)}" style="font-size:13px;padding:4px 10px">ציון ${n.score}</span>`;
+
+  document.getElementById('dp-body').innerHTML = `
+    <div class="dp-grid">
+      ${[['יחידות קיימות', n.units.toLocaleString(), ''], ['בבנייה', n.building.toLocaleString(), 'up'],
+        ['בתכנון', n.plan.toLocaleString(), ''], ['מחיר/מ"ר', n.price.toLocaleString() + ' ₪', ''],
+        ['דתי+מסורתי', n.religious + '%', ''], ['סוציו-אקו\'', n.socio + '/10', ''],
+        ['ממוצע משפחה', n.fam + ' נפש', ''], ['פרויקטים', n.streets.reduce((a, s) => a + s.proj, 0), '']
+      ].map(([l, v, c]) => `<div class="dp-m"><div class="dp-ml">${l}</div><div class="dp-mv ${c}">${v}</div></div>`).join('')}
+    </div>
+    <div class="dp-cols">
+      <div class="card-s">
+        <div class="card-title">תמהיל דירות</div>
+        ${n.mix.map(m => `<div class="bar-row">
+          <span class="bar-l">${m.l}</span>
+          <div class="bar-t"><div class="bar-f" style="width:${m.v}%;background:${m.c}"></div></div>
+          <span class="bar-v">${m.v}%</span>
+        </div>`).join('')}
+      </div>
+      <div class="card-s">
+        <div class="card-title">פערי היצע</div>
+        ${n.gaps.map(g => `<div class="gap-row"><span class="gap-l">${g.l}</span><span class="pill ${g.p}">${g.t}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="card-s" style="margin-bottom:9px">
+      <div class="card-title">רחובות עיקריים</div>
+      <div class="street-table">
+        ${n.streets.map(s => `<div class="str-row">
+          <span class="str-name">${s.name}</span>
+          <div class="str-info">
+            <span class="str-pr">${s.price.toLocaleString()} ₪</span>
+            <span class="str-d" style="color:${demandColor(s.demand)}">ביקוש ${s.demand}</span>
+            <span class="str-d" style="color:${supplyColor(s.supply)}">היצע ${s.supply}</span>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="insight">
+      <div class="insight-title">תובנת שוק</div>
+      <div class="insight-text">${n.insight}</div>
+    </div>
+    <button class="analyze-btn" onclick="analyzeHood('${n.id}')">נתח פרויקט בשכונה זו ←</button>`;
+
+  document.getElementById('dp').classList.add('open');
+}
+
+function closeDp() {
+  document.getElementById('dp').classList.remove('open');
+  selId = null;
+  renderSidebar();
+  renderMap();
+}
+
+// ── PROJECT ANALYSIS ──────────────────────────────────
+function analyzeHood(id) {
+  const n = H(id);
+  if (!n) return;
+  setMode('project');
+  document.getElementById('proj-addr').value = `${n.name}, ${C().name}`;
+  runAnalysis(id);
+}
+
+function runAnalysis(nidOv) {
+  const addr = document.getElementById('proj-addr').value.trim();
+  const hoods = C().hoods;
+  let n = nidOv ? H(nidOv) : hoods.find(x => addr.includes(x.name)) || [...hoods].sort((a, b) => b.score - a.score)[0];
+  if (!n) return;
+
+  const scColor = n.score >= 8 ? 'var(--green)' : n.score >= 6.5 ? 'var(--amber)' : 'var(--red)';
+  const isReligious = n.religious > 50;
+  const isMixed = n.religious > 30 && n.religious <= 50;
+
+  const recMix = isReligious
+    ? [{ l: '3 חד\'', v: 12, c: '#4a7cfc' }, { l: '4 חד\'', v: 26, c: '#22c77a' }, { l: '5 חד\'', v: 36, c: '#e8a030' }, { l: '6 חד\'', v: 26, c: '#e04545' }]
+    : isMixed
+      ? [{ l: '3 חד\'', v: 18, c: '#4a7cfc' }, { l: '4 חד\'', v: 32, c: '#22c77a' }, { l: '5 חד\'', v: 30, c: '#e8a030' }, { l: '6 חד\'', v: 20, c: '#e04545' }]
+      : [{ l: '2 חד\'', v: 12, c: '#4a7cfc' }, { l: '3 חד\'', v: 38, c: '#22c77a' }, { l: '4 חד\'', v: 38, c: '#e8a030' }, { l: '5 חד\'', v: 12, c: '#e04545' }];
+
+  const prices = recMix.map(m => {
+    const r = parseInt(m.l) || 2;
+    const sq = r === 2 ? 70 : r === 3 ? 85 : r === 4 ? 105 : r === 5 ? 125 : 145;
+    const lo = (n.price * sq / 1000000).toFixed(1);
+    const hi = (n.price * 1.14 * sq / 1000000).toFixed(1);
+    return { ...m, sq, lo, hi };
+  });
+
+  const comp = Object.values(DB).flatMap(c => c.hoods)
+    .filter(x => Math.abs(x.religious - n.religious) < 28)
+    .sort((a, b) => b.score - a.score).slice(0, 5);
+
+  selId = n.id;
+  renderMap();
+
+  document.getElementById('proj-body').innerHTML = `
+    <div class="p-section">
+      <div class="p-sec-title">נתוני שכונה</div>
+      <div class="p-grid2">
+        ${[['יחידות', n.units.toLocaleString(), ''], ['בבנייה', n.building.toLocaleString(), 'up'],
+          ['מחיר/מ"ר', n.price.toLocaleString() + ' ₪', ''], ['ממוצע משפחה', n.fam + ' נפש', ''],
+          ['דתי+מסורתי', n.religious + '%', ''], ['סוציו-אקו\'', n.socio + '/10', '']
+        ].map(([l, v, c]) => `<div class="p-m"><div class="p-ml">${l}</div><div class="p-mv ${c}">${v}</div></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="p-section">
+      <div class="p-sec-title">ציון הזדמנות</div>
+      <div class="score-big">
+        <div class="score-num" style="color:${scColor}">${n.score}</div>
+        <div class="score-lbl">מתוך 10</div>
+        <div class="score-desc">${n.insight}</div>
+      </div>
+    </div>
+
+    <div class="p-section">
+      <div class="p-sec-title">המלצת תמהיל (${isReligious ? 'קהל דתי' : isMixed ? 'מעורב' : 'חילוני'})</div>
+      ${prices.map(m => `<div class="rec-row">
+        <span class="rec-t">${m.l} (${m.sq} מ"ר)</span>
+        <div class="rec-r">
+          <div class="rec-track"><div class="rec-fill" style="width:${Math.min(m.v * 2.5, 64)}px;background:${m.c}"></div></div>
+          <span class="rec-pct">${m.v}%</span>
+          <span class="rec-price">${m.lo}–${m.hi}M</span>
+        </div>
+      </div>`).join('')}
+    </div>
+
+    <div class="p-section">
+      <div class="p-sec-title">פערי היצע</div>
+      ${n.gaps.map(g => `<div class="gap-row"><span class="gap-l">${g.l}</span><span class="pill ${g.p}">${g.t}</span></div>`).join('')}
+    </div>
+
+    <div class="p-section">
+      <div class="p-sec-title">רחובות</div>
+      ${n.streets.map(s => `<div class="comp-row">
+        <span class="comp-name">${s.name}</span>
+        <span class="comp-v">${s.price.toLocaleString()} ₪/מ"ר</span>
+        <span class="comp-v" style="color:${demandColor(s.demand)}">${s.demand}</span>
+      </div>`).join('')}
+    </div>
+
+    <div class="p-section">
+      <div class="p-sec-title">השוואה לשכונות דומות</div>
+      <div style="font-size:10px;color:var(--text3);display:flex;gap:6px;padding:0 4px 5px;border-bottom:1px solid var(--border)">
+        <span style="min-width:100px">שכונה</span>
+        <span style="flex:1;text-align:center">מ"ר</span>
+        <span style="flex:1;text-align:center">דתי</span>
+        <span>ציון</span>
+      </div>
+      ${comp.map(x => `<div class="comp-row ${x.id === n.id ? 'cur' : ''}">
+        <span class="comp-name">${x.name}${x.id === n.id ? ' ◀' : ''}</span>
+        <span class="comp-v">${x.price.toLocaleString()}</span>
+        <span class="comp-v">${x.religious}%</span>
+        <span><span class="score ${scoreClass(x.score)}">${x.score}</span></span>
+      </div>`).join('')}
+    </div>
+
+    ${n.religious > 40 ? `
+    <div class="p-section">
+      <div class="p-sec-title">תובנות לקהל דתי</div>
+      <div class="ins2 ins2-green">
+        <div class="ins2-title tc-green">דירות גן/גג — יתרון מכירתי מרכזי</div>
+        <div class="ins2-text">סוכה, מרפסת גדולה, פרטיות — פרמיה של 20-30% על שוק. באזור דתי זהו המוצר הכי מבוקש ונדיר.</div>
+      </div>
+      <div class="ins2 ins2-blue" style="margin-top:6px">
+        <div class="ins2-title tc-blue">קרבה למוסדות — קו שיווקי</div>
+        <div class="ins2-text">בתי כנסת, בתי ספר דתיים, גנים — ציין בכל חומר שיווקי. זה מה שמשפחות דתיות מחפשות ראשון.</div>
+      </div>
+      <div class="ins2 ins2-amber" style="margin-top:6px">
+        <div class="ins2-title tc-amber">מימון — נקודת רגישות</div>
+        <div class="ins2-text">סוציו-אקו ${n.socio}/10. בדוק היתכנות מימון לפני קיבוע מחירים. שקול שיתוף עם יועץ משכנתא.</div>
+      </div>
+    </div>` : ''}`;
+}
+</script>
+</body>
+</html>
